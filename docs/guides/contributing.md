@@ -124,8 +124,8 @@ Worth knowing before proposing a surface, because each of these has a reason and
 * **NodaTime only** in public signatures. No `DateTime`, `DateOnly`, `DateTimeOffset` or `TimeSpan`.
 * **Nullable models, nothing `required`.** A `required` property turns a rename into an exception that costs the
   caller the whole response.
-* **`decimal` over `long`/`int`** for anything numeric from the wire, unless you have measured that it cannot be
-  fractional.
+* **`decimal` over `long`/`int`** for anything numeric from the wire, unless the quantity is whole by its own
+  nature — a count, a year, a quarter. Measuring that no fractional *value* has appeared is not grounds for `int`.
 * **An enum wherever FMP takes a fixed vocabulary**, so a typo is a compile error rather than an HTTP 200 with no
   rows.
 * **No reflection.** The library declares `IsAotCompatible`; `IL2026` and `IL3050` are build errors. Use the

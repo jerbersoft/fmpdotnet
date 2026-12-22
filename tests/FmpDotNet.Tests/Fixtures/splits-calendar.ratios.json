@@ -1,0 +1,7 @@
+[
+ {"symbol": "8011.T", "date": "2026-08-28", "numerator": 3, "denominator": 1, "splitType": "stock-split"},
+ {"symbol": "HANDMADE-FRACTIONAL-NUMERATOR", "date": "2026-08-28", "numerator": 84.9, "denominator": 1, "splitType": "stock-split"},
+ {"symbol": "HANDMADE-FRACTIONAL-DENOMINATOR", "date": "2026-08-28", "numerator": 1, "denominator": 6.6, "splitType": "stock-split"},
+ {"symbol": "HANDMADE-ABOVE-INT", "date": "2026-08-28", "numerator": 2147483648, "denominator": 1, "splitType": "stock-split"},
+ {"symbol": "HANDMADE-MEASURED-MAXIMA", "date": "2026-08-28", "numerator": 1011977, "denominator": 1000000, "splitType": "stock-split"}
+]

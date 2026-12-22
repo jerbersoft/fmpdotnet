@@ -15,6 +15,25 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Version
 Work that lands on `master` appears here, and in the latest prerelease — the version being prepared, with
 `-ci.<CI run number>` on the end.
 
+### A split's ratio is two decimals, not two integers
+
+⚠️ **This can break a caller at compile time**: code that puts either side of the ratio in an `int` needs a cast or
+a `decimal`.
+
+**Changed**
+- ⚠️ **breaking** `StockSplit.Numerator` and `StockSplit.Denominator` are `decimal?`, and were `int?`. They serve both
+  `stable/splits` and `stable/splits-calendar`. The SDK still reports the two numbers FMP sent and computes nothing
+  from them.
+
+**Fixed**
+- `GetSplitsCalendarAsync` threw a `JsonException` over any range holding a ratio `int` could not read, and the caller
+  lost every row. On 2026-12-22 a 60-day window failed at `$[468].numerator`. The value itself was not recorded, so
+  whether it was fractional or out of range is not known. `int` had rested on 961 of 961 whole rows on 2026-08-28,
+  which was a sample and not a property of a ratio. Only a numerator has been seen to fail; the denominator is widened
+  with it because a reverse split such as 6.6-for-1 puts its fraction there.
+- The contributing guide allowed `int` for a field measured without fractions, which is how the ratio came to be one.
+  It now gives the same rule as `CONTRIBUTING.md`: the type follows the nature of the quantity, not a sample.
+
 ### A key provider for a key that changes while the host runs — #91
 
 **Added**

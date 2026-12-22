@@ -47,11 +47,28 @@ public class StockSplitTests
         Assert.Equal("stock-split", rows[0].SplitType);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task A_ratio_int_cannot_hold_costs_neither_its_own_row_nor_the_rows_after_it(bool calendar)
+    {
+        var (endpoints, _) = Build(Binding.Fixture("splits-calendar.ratios.json"));
+
+        var rows = calendar
+            ? await endpoints.GetSplitsCalendarAsync(Day(2026, 8, 28), Day(2026, 8, 28))
+            : await endpoints.GetSplitsAsync("AAPL");
+
+        Assert.Equal(
+            new (decimal?, decimal?)[]
+                { (3m, 1m), (84.9m, 1m), (1m, 6.6m), (2_147_483_648m, 1m), (1_011_977m, 1_000_000m) },
+            rows.Select<StockSplit, (decimal?, decimal?)>(r => (r.Numerator, r.Denominator)));
+    }
+
     [Fact]
     public async Task A_reverse_split_is_a_numerator_below_its_denominator_and_nothing_else()
     {
         // CYCU at 1-for-8 in the captured calendar page. The SDK does not compute a ratio, flag a direction or
-        // normalise the pair: it reports the two integers FMP sent, and the caller divides if they want to.
+        // normalise the pair: it reports the two numbers FMP sent, and the caller divides if they want to.
         var (endpoints, _) = Build(Binding.Fixture("splits-calendar.head.json"));
 
         var rows = await endpoints.GetSplitsCalendarAsync(Day(2026, 1, 1), Day(2026, 8, 28));
@@ -105,17 +122,28 @@ public class StockSplitTests
         Assert.Equal("None", row.SplitType);
     }
 
-    [Fact]
-    public void The_split_ratio_stays_int_because_the_measured_maxima_fit()
+    [Theory]
+    [InlineData("84.9", "1", "84.9", "1")]
+    [InlineData("1", "6.6", "1", "6.6")]
+    [InlineData("2147483648", "1", "2147483648", "1")]
+    [InlineData("20.0", "1e2", "20", "100")]
+    [InlineData("\"3.75\"", "\"1.0\"", "3.75", "1")]
+    [InlineData("null", "1", null, "1")]
+    [InlineData("1011977", "1000000", "1011977", "1000000")]
+    public void Each_side_of_the_ratio_reads_the_number_FMP_printed(
+        string numerator, string denominator, string? expectedNumerator, string? expectedDenominator)
     {
-        // 1,011,977 and 1,000,000 were the largest values across 961 rows, against an int.MaxValue of
-        // 2,147,483,647, and 961 of 961 were whole. This is the opposite ruling from IpoCalendarEntry.MarketCap,
-        // from the same kind of evidence: that field was measured at 74,999,999,925 and does NOT fit.
-        var row = JsonSerializer.Deserialize(
-            """[{"numerator":1011977,"denominator":1000000}]""", FmpJsonContext.Default.ListStockSplit)![0];
+        // The 961 of 961 whole rows on 2026-08-28 were a sample. FMP sent a value on 2026-12-22 that int could not hold.
+        static decimal? Number(string? text) => text is null
+            ? null
+            : decimal.Parse(text, System.Globalization.CultureInfo.InvariantCulture);
 
-        Assert.Equal(1_011_977, row.Numerator);
-        Assert.Equal(1_000_000, row.Denominator);
+        var row = JsonSerializer.Deserialize(
+            $$"""[{"numerator":{{numerator}},"denominator":{{denominator}}}]""",
+            FmpJsonContext.Default.ListStockSplit)![0];
+
+        Assert.Equal(Number(expectedNumerator), row.Numerator);
+        Assert.Equal(Number(expectedDenominator), row.Denominator);
     }
 
     // ---- requests -----------------------------------------------------------------------------------------
