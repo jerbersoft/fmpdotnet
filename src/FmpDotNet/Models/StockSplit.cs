@@ -29,7 +29,7 @@ public sealed record StockSplit
     /// <para>A ratio can have fractional sides, so this takes <see langword="decimal"/>. All 961 calendar rows
     /// measured on 2026-08-28 were whole, with a largest numerator of <b>1,011,977</b>. That sample was once the
     /// argument for <see langword="int"/>. On 2026-12-22 <c>stable/splits-calendar</c> sent a numerator that
-    /// <see langword="int"/> could not hold, which cost the caller the whole response. The value was not
+    /// <see langword="int"/> could not read, which cost the caller the whole response. The value was not
     /// recorded.</para></summary>
     [JsonPropertyName("numerator")] public decimal? Numerator { get; init; }
 

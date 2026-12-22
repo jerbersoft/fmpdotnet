@@ -18,7 +18,8 @@ Work that lands on `master` appears here, and in the latest prerelease — the v
 ### A split's ratio is two decimals, not two integers
 
 ⚠️ **This can break a caller at compile time**: code that puts either side of the ratio in an `int` needs a cast or
-a `decimal`.
+a `decimal`. Code that divides one side by the other still compiles, and now gets a decimal quotient where it got
+integer division.
 
 **Changed**
 - ⚠️ **breaking** `StockSplit.Numerator` and `StockSplit.Denominator` are `decimal?`, and were `int?`. They serve both
@@ -28,9 +29,9 @@ a `decimal`.
 **Fixed**
 - `GetSplitsCalendarAsync` threw a `JsonException` over any range holding a ratio `int` could not read, and the caller
   lost every row. On 2026-12-22 a 60-day window failed at `$[468].numerator`. The value itself was not recorded, so
-  whether it was fractional or out of range is not known. `int` had rested on 961 of 961 whole rows on 2026-08-28,
-  which was a sample and not a property of a ratio. Only a numerator has been seen to fail; the denominator is widened
-  with it because a reverse split such as 6.6-for-1 puts its fraction there.
+  whether it was fractional, out of range, or a whole number printed as `20.0` is not known. `int` had rested on
+  961 of 961 whole rows on 2026-08-28, which was a sample and not a property of a ratio. Only a numerator has been
+  seen to fail; the denominator is widened with it because a reverse split such as 6.6-for-1 puts its fraction there.
 - The contributing guide allowed `int` for a field measured without fractions, which is how the ratio came to be one.
   It now gives the same rule as `CONTRIBUTING.md`: the type follows the nature of the quantity, not a sample.
 

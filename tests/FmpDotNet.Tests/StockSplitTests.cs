@@ -133,7 +133,8 @@ public class StockSplitTests
     public void Each_side_of_the_ratio_reads_the_number_FMP_printed(
         string numerator, string denominator, string? expectedNumerator, string? expectedDenominator)
     {
-        // The 961 of 961 whole rows on 2026-08-28 were a sample. FMP sent a value on 2026-12-22 that int could not hold.
+        // This replaced a test that pinned int. The 961 of 961 whole rows on 2026-08-28 were a sample, and on
+        // 2026-12-22 FMP sent a value that int could not read.
         static decimal? Number(string? text) => text is null
             ? null
             : decimal.Parse(text, System.Globalization.CultureInfo.InvariantCulture);
