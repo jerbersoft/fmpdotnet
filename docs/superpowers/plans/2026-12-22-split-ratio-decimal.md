@@ -40,6 +40,7 @@ Each line is pinned by a row of the theory in Task 1, Step 2.
 - Modify: `tests/FmpDotNet.Tests/StockSplitTests.cs:52-53,106-119`
 - Modify: `src/FmpDotNet/Models/StockSplit.cs:11-15,33-46`
 - Modify: `src/FmpDotNet/Models/Ipo.cs:203-206`
+- Modify: `docs/guides/contributing.md:127-128` (the `decimal` rule; added by the orchestrator's ruling of 2026-12-22)
 - Modify: `docs/changelog.md` (top of `## [Unreleased]`)
 
 **Interfaces:**
@@ -135,8 +136,14 @@ Run the Step 3 command again. Expected: 0 failed.
 - `Denominator`: keep "Largest measured value 1,000,000" and date it 2026-08-28. Add that it is `decimal` for the same reason as `Numerator`, that no failing denominator has been observed, and that a reverse split such as 6.6-for-1 puts its fraction on this side.
 - `Ipo.cs`, `DiscountsAndCommissionsTotal`: end the sentence at "also takes `decimal`?", dropping "the opposite of `StockSplit.Numerator`, which fits and stays `int`?".
 - `StockSplitTests.cs`, the comment in the reverse-split test: "two integers" becomes "two numbers".
+- `docs/guides/contributing.md`, the `decimal` over `long`/`int` bullet: it allows `int` where "you have measured that it cannot be fractional", which is the reasoning that caused this bug. Replace the bullet with the root `CONTRIBUTING.md` rule:
 
-Then run `grep -rniE "two integers|stays.{0,30}int" src tests README.md docs/guides`. Expected: nothing about splits. No guide or README text states the split type, so none needs an edit.
+  ```markdown
+  * **`decimal` over `long`/`int`** for anything numeric from the wire, unless the quantity is whole by its own
+    nature — a count, a year, a quarter. Measuring that no fractional *value* has appeared is not grounds for `int`.
+  ```
+
+Then run `grep -rniE "two integers|stays.{0,30}int" src tests README.md docs/guides`. Expected: nothing about splits. No guide or README text states the split type, so no other guide needs an edit.
 
 - [ ] **Step 7: Add the changelog entry, first under `## [Unreleased]`**
 
@@ -157,6 +164,8 @@ a `decimal`.
   whether it was fractional or out of range is not known. `int` had rested on 961 of 961 whole rows on 2026-08-28,
   which was a sample and not a property of a ratio. Only a numerator has been seen to fail; the denominator is widened
   with it because a reverse split such as 6.6-for-1 puts its fraction there.
+- The contributing guide allowed `int` for a field measured without fractions, which is how the ratio came to be one.
+  It now gives the same rule as `CONTRIBUTING.md`: the type follows the nature of the quantity, not a sample.
 ```
 
 - [ ] **Step 8: Run everything CI runs, offline**
@@ -177,7 +186,7 @@ Expected: 0 build warnings, no `FAILED` line, 0 failed tests, 5 smoke tests skip
 
 - [ ] **Step 9: Commit**
 
-Stage the six files by name, then:
+Stage the seven files by name, then:
 
 ```bash
 git commit -m "fix!: a split ratio is not whole by nature, so neither side can be an int"
