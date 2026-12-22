@@ -46,7 +46,7 @@ Each line is pinned by a row of the theory in Task 1, Step 2.
 **Interfaces:**
 - Produces: `public decimal? StockSplit.Numerator { get; init; }` and `public decimal? StockSplit.Denominator { get; init; }`, with JSON names unchanged.
 
-- [ ] **Step 1: Add the fixture, mark it hand-made, and write the fixture test**
+- [x] **Step 1: Add the fixture, mark it hand-made, and write the fixture test**
 
 `splits-calendar.ratios.json`. The first row is copied from `splits-calendar.head.json`; the other four are hand-made:
 
@@ -83,7 +83,7 @@ public async Task A_ratio_int_cannot_hold_costs_neither_its_own_row_nor_the_rows
 }
 ```
 
-- [ ] **Step 2: Replace `The_split_ratio_stays_int_because_the_measured_maxima_fit`**
+- [x] **Step 2: Replace `The_split_ratio_stays_int_because_the_measured_maxima_fit`**
 
 The fixture test stops at its first bad row, so this theory shows each input failing by itself:
 
@@ -114,19 +114,19 @@ public void Each_side_of_the_ratio_reads_the_number_FMP_printed(
 
 Give it a comment saying why it replaced the `int` ruling: 961 of 961 whole on 2026-08-28 was a sample, and FMP sent a value on 2026-12-22 that `int` could not hold.
 
-- [ ] **Step 3: See the tests fail on `int?`**
+- [x] **Step 3: See the tests fail on `int?`**
 
 Run: `env -u FMP_API_KEY dotnet test tests/FmpDotNet.Tests --filter "FullyQualifiedName~StockSplitTests"`
 
 Expected: it compiles, and exactly 7 cases fail with `JsonException`: both cases of the fixture test at `$[1].numerator`, and the first five rows of the theory. The `6.6` row fails at `$[0].denominator` and the others at `$[0].numerator`. The `null` and `1011977` rows pass, since `int?` already reads them.
 
-- [ ] **Step 4: Widen both properties to `decimal?` in `StockSplit.cs`**
+- [x] **Step 4: Widen both properties to `decimal?` in `StockSplit.cs`**
 
-- [ ] **Step 5: See the tests pass**
+- [x] **Step 5: See the tests pass**
 
 Run the Step 3 command again. Expected: 0 failed.
 
-- [ ] **Step 6: Correct the comments that argue for `int`**
+- [x] **Step 6: Correct the comments that argue for `int`**
 
 - `StockSplit` summary: "the two integers FMP sent" becomes "the two numbers FMP sent". Keep the rest.
 - `Numerator`: replace the second paragraph. It must say:
@@ -145,7 +145,7 @@ Run the Step 3 command again. Expected: 0 failed.
 
 Then run `grep -rniE "two integers|stays.{0,30}int" src tests README.md docs/guides`. Expected: nothing about splits. No guide or README text states the split type, so no other guide needs an edit.
 
-- [ ] **Step 7: Add the changelog entry, first under `## [Unreleased]`**
+- [x] **Step 7: Add the changelog entry, first under `## [Unreleased]`**
 
 ```markdown
 ### A split's ratio is two decimals, not two integers
@@ -168,7 +168,7 @@ a `decimal`.
   It now gives the same rule as `CONTRIBUTING.md`: the type follows the nature of the quantity, not a sample.
 ```
 
-- [ ] **Step 8: Run everything CI runs, offline**
+- [x] **Step 8: Run everything CI runs, offline**
 
 Build first, then run the three test projects and the docs build side by side:
 
@@ -184,7 +184,7 @@ for p in "${pids[@]}"; do wait "$p" || echo "FAILED: $p"; done; tail -n 4 "$L"/*
 
 Expected: 0 build warnings, no `FAILED` line, 0 failed tests, 5 smoke tests skipped, 0 DocFX warnings. `git status` shows only the files listed above, so `README.md` and `baseline-ordinary.txt` are unchanged.
 
-- [ ] **Step 9: Commit**
+- [x] **Step 9: Commit**
 
 Stage the seven files by name, then:
 
