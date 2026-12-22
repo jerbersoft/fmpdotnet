@@ -202,8 +202,7 @@ public sealed record IpoProspectus
     /// comfortably within <see cref="int"/>'s ceiling of 2,147,483,647 — this still takes
     /// <see langword="decimal"/>? because it is the same kind of quantity as its siblings and because 11 of
     /// those 165 rows are fractional. The same shape as <see cref="IpoCalendarEntry.Shares"/>, which also fits
-    /// and also takes <see langword="decimal"/>?; the opposite of <see cref="StockSplit.Numerator"/>, which
-    /// fits and stays <see langword="int"/>?.</para></summary>
+    /// and also takes <see langword="decimal"/>?.</para></summary>
     [JsonPropertyName("discountsAndCommissionsTotal")]
     public decimal? DiscountsAndCommissionsTotal { get; init; }
 
